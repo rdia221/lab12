@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task 2 - Data Processing</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-gray-100 min-h-screen p-6">
+    <div class="max-w-3xl mx-auto bg-white p-6 rounded-lg shadow">
+      <h1 class="text-2xl font-bold text-indigo-600 mb-6">
+        Data Processing and Transformation
+      </h1>
+
+      <h2 class="font-bold mb-2">Raw Data</h2>
+
+      <pre
+        id="rawOutput"
+        class="bg-gray-100 p-4 rounded mb-6 whitespace-pre-wrap"
+      ></pre>
+
+      <h2 class="font-bold mb-2">Processed Data</h2>
+
+      <pre
+        id="processedOutput"
+        class="bg-gray-100 p-4 rounded whitespace-pre-wrap"
+      ></pre>
+    </div>
+
+    <script>
+      function processData(rawData) {
+        const labels = rawData.map((item) => item.month);
+
+        const dataPoints = rawData.map((item) => item.amount);
+
+        return {
+          labels: labels,
+          dataPoints: dataPoints,
+        };
+      }
+
+      // Sample Raw Data
+      const rawData = [
+        { month: "Jan", amount: 18000 },
+        { month: "Feb", amount: 22000 },
+        { month: "Mar", amount: 19500 },
+        { month: "Apr", amount: 25000 },
+        { month: "May", amount: 28000 },
+        { month: "Jun", amount: 30000 },
+      ];
+
+      // Process the data
+      const processedData = processData(rawData);
+
+      // Display raw data
+      document.getElementById("rawOutput").textContent = JSON.stringify(
+        rawData,
+        null,
+        2,
+      );
+
+      // Display processed data
+      document.getElementById("processedOutput").textContent = JSON.stringify(
+        processedData,
+        null,
+        2,
+      );
+
+      console.log("Processed Data:", processedData);
+    </script>
+  </body>
+</html>

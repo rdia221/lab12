@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task 4 - Loading and Error States</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  </head>
+
+  <body class="bg-gray-100 min-h-screen p-6">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow">
+      <h1 class="text-2xl font-bold text-indigo-600 mb-6">Revenue Tracker</h1>
+
+      <p id="loading" class="text-blue-600">Loading revenue data...</p>
+
+      <p id="error" class="text-red-600 mb-4"></p>
+
+      <canvas id="revenueChart"></canvas>
+    </div>
+
+    <script>
+      function processData(rawData) {
+        return {
+          labels: rawData.map((item) => item.month),
+          dataPoints: rawData.map((item) => item.amount),
+        };
+      }
+
+      function renderChart(processedData) {
+        new Chart(document.getElementById("revenueChart"), {
+          type: "line",
+
+          data: {
+            labels: processedData.labels,
+
+            datasets: [
+              {
+                label: "Monthly Revenue",
+                data: processedData.dataPoints,
+
+                borderColor: "indigo",
+                backgroundColor: "rgba(99,102,241,0.2)",
+
+                fill: true,
+                tension: 0.4,
+              },
+            ],
+          },
+
+          options: {
+            responsive: true,
+          },
+        });
+      }
+
+      async function fetchAndVisualizeData() {
+        const loading = document.getElementById("loading");
+        const error = document.getElementById("error");
+
+        loading.style.display = "block";
+        error.textContent = "";
+
+        try {
+          const response = await fetch(
+            "https://api.jsonbin.io/v3/b/655f4633057321356fcf78c8/latest",
+          );
+
+          if (!response.ok) {
+            throw new Error("HTTP Error: " + response.status);
+          }
+
+          const data = await response.json();
+
+          const rawData = data.record.monthly_revenue;
+
+          console.log("Raw Data:", rawData);
+
+          const processedData = processData(rawData);
+
+          console.log("Processed Data:", processedData);
+
+          renderChart(processedData);
+        } catch (err) {
+          console.error(err);
+
+          error.textContent = "ERROR: Failed to load data. Check console.";
+        } finally {
+          loading.style.display = "none";
+        }
+      }
+
+      fetchAndVisualizeData();
+    </script>
+  </body>
+</html>
